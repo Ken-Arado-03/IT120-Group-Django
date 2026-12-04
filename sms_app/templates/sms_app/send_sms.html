@@ -1,0 +1,114 @@
+{% extends "sms_app/base.html" %}
+
+{% block title %}Send SMS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="card">
+            <div class="card-header text-center py-3">
+                <h4 class="mb-0"><i class="bi bi-envelope-fill me-2"></i>Compose SMS</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate id="smsForm">
+                    {% csrf_token %}
+
+                    <!-- Phone Number Field -->
+                    <div class="mb-3">
+                        <label for="phone_number" class="form-label fw-semibold">
+                            <i class="bi bi-telephone me-1"></i>{{ form.phone_number.label }}
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                            {% for error in form.phone_number.errors %}
+                                <div class="invalid-feedback d-block">
+                                    <i class="bi bi-x-circle me-1"></i>{{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        <div class="form-text">{{ form.phone_number.help_text }}</div>
+                    </div>
+
+                    <!-- Message Field -->
+                    <div class="mb-3">
+                        <label for="message" class="form-label fw-semibold">
+                            <i class="bi bi-chat-left-text me-1"></i>{{ form.message.label }}
+                        </label>
+                        {{ form.message }}
+                        {% if form.message.errors %}
+                            {% for error in form.message.errors %}
+                                <div class="invalid-feedback d-block">
+                                    <i class="bi bi-x-circle me-1"></i>{{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        <div class="d-flex justify-content-between">
+                            <div class="form-text">{{ form.message.help_text }}</div>
+                            <small class="text-muted"><span id="charCount">0</span> / 1600</small>
+                        </div>
+                    </div>
+
+                    <!-- Message Preview -->
+                    <div class="mb-3" id="previewSection" style="display: none;">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-eye me-1"></i>Message Preview
+                        </label>
+                        <div class="border rounded p-3 bg-light" id="messagePreview"
+                             style="white-space: pre-wrap; word-wrap: break-word;">
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-send-fill me-2"></i>Send SMS
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Character counter and message preview
+    const messageField = document.getElementById('message');
+    const charCount = document.getElementById('charCount');
+    const previewSection = document.getElementById('previewSection');
+    const messagePreview = document.getElementById('messagePreview');
+
+    if (messageField) {
+        messageField.addEventListener('input', function () {
+            const len = this.value.length;
+            charCount.textContent = len;
+
+            // Change color when approaching limit
+            if (len > 1500) {
+                charCount.classList.add('text-danger');
+                charCount.classList.remove('text-warning', 'text-muted');
+            } else if (len > 1200) {
+                charCount.classList.add('text-warning');
+                charCount.classList.remove('text-danger', 'text-muted');
+            } else {
+                charCount.classList.add('text-muted');
+                charCount.classList.remove('text-danger', 'text-warning');
+            }
+
+            // Show/hide preview
+            if (this.value.trim()) {
+                previewSection.style.display = 'block';
+                messagePreview.textContent = this.value;
+            } else {
+                previewSection.style.display = 'none';
+            }
+        });
+
+        // Trigger on page load if message already has content (e.g., after validation error)
+        if (messageField.value) {
+            messageField.dispatchEvent(new Event('input'));
+        }
+    }
+</script>
+{% endblock %}
